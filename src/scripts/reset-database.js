@@ -16,6 +16,14 @@ async function main() {
 
   const connection = databaseUrl
     ? await mysql.createConnection({ uri: databaseUrl, multipleStatements: true })
+    : process.env.MYSQLHOST
+      ? await mysql.createConnection({
+          host: process.env.MYSQLHOST,
+          port: Number(process.env.MYSQLPORT || 3306),
+          user: process.env.MYSQLUSER || 'root',
+          password: process.env.MYSQLPASSWORD || '',
+          multipleStatements: true
+        })
     : await mysql.createConnection({
         host: process.env.DB_HOST || '127.0.0.1',
         port: Number(process.env.DB_PORT || 3306),

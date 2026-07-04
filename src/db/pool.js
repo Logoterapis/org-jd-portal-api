@@ -17,6 +17,15 @@ const sharedOptions = {
 
 const pool = databaseUrl
   ? mysql.createPool({ uri: databaseUrl, ...sharedOptions })
+  : process.env.MYSQLHOST
+    ? mysql.createPool({
+        host: process.env.MYSQLHOST,
+        port: Number(process.env.MYSQLPORT || 3306),
+        user: process.env.MYSQLUSER || 'root',
+        password: process.env.MYSQLPASSWORD || '',
+        database: process.env.MYSQLDATABASE || 'railway',
+        ...sharedOptions
+      })
   : mysql.createPool({
       host: process.env.DB_HOST || '127.0.0.1',
       port: Number(process.env.DB_PORT || 3306),
