@@ -1,0 +1,632 @@
+{
+  "info": {
+    "_postman_id": "d551f96b-71b0-48f1-86fd-8f96560a2d98",
+    "name": "Org JD Portal API",
+    "description": "REST API collection for the Org Structure & Job Description Portal backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin12345"
+    },
+    {
+      "key": "positionId",
+      "value": "POS-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Employee",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"employee\",\n  \"password\": \"employee12345\",\n  \"display_name\": \"Demo Employee\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Positions",
+      "item": [
+        {
+          "name": "Create Position",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{positionId}}\",\n  \"parent_id\": null,\n  \"nama_jabatan\": \"Manager HR\",\n  \"departemen\": \"Human Resources\",\n  \"job_code\": \"HR-MGR\",\n  \"grade\": \"M3\",\n  \"status\": \"active\",\n  \"location\": \"Jakarta\",\n  \"cost_center\": \"HR-001\",\n  \"approved_headcount\": 1,\n  \"effective_date\": \"2026-07-04\",\n  \"effective_end_date\": null,\n  \"updated_at\": \"2026-07-04\"\n}"
+            },
+            "url": "{{baseUrl}}/api/positions"
+          }
+        },
+        {
+          "name": "List Positions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/positions?limit=50&offset=0&q=HR"
+          }
+        },
+        {
+          "name": "Get Position",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/positions/{{positionId}}"
+          }
+        },
+        {
+          "name": "Update Position",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grade\": \"M4\",\n  \"updated_at\": \"2026-07-04\"\n}"
+            },
+            "url": "{{baseUrl}}/api/positions/{{positionId}}"
+          }
+        },
+        {
+          "name": "Delete Position",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/positions/{{positionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Job Descriptions",
+      "item": [
+        {
+          "name": "Create Job Description",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_id\": \"{{positionId}}\",\n  \"ringkasan\": \"Mengelola fungsi HR dan pengembangan organisasi.\",\n  \"tugas_json\": [\"Menyusun kebijakan HR\", \"Mengelola rekrutmen\"],\n  \"wewenang_json\": [\"Menyetujui proses HR\"],\n  \"kualifikasi_json\": {\"pendidikan\": \"S1\", \"pengalaman\": \"5 tahun\"}\n}"
+            },
+            "url": "{{baseUrl}}/api/job_descriptions"
+          }
+        },
+        {
+          "name": "List Job Descriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/job_descriptions"
+          }
+        },
+        {
+          "name": "Get Job Description",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/job_descriptions/{{positionId}}"
+          }
+        },
+        {
+          "name": "Update Job Description",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ringkasan\": \"Mengelola fungsi HR, struktur organisasi, dan job description.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/job_descriptions/{{positionId}}"
+          }
+        },
+        {
+          "name": "Delete Job Description",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/job_descriptions/{{positionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Document Controls",
+      "item": [
+        {
+          "name": "Create Document Control",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_id\": \"{{positionId}}\",\n  \"document_no\": \"JD-HR-001\",\n  \"revision\": \"Rev. 00\",\n  \"effective_date\": \"2026-07-04\",\n  \"review_date\": \"2027-07-04\",\n  \"prepared_by\": \"HR Staff\",\n  \"reviewed_by\": \"HR Head\",\n  \"approved_by\": \"Director\",\n  \"approval_status\": \"approved\",\n  \"change_notes\": \"Initial release\"\n}"
+            },
+            "url": "{{baseUrl}}/api/document_controls"
+          }
+        },
+        {
+          "name": "List Document Controls",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/document_controls"
+          }
+        },
+        {
+          "name": "Get Document Control",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/document_controls/{{positionId}}"
+          }
+        },
+        {
+          "name": "Update Document Control",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approval_status\": \"reviewed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/document_controls/{{positionId}}"
+          }
+        },
+        {
+          "name": "Delete Document Control",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/document_controls/{{positionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee Assignments",
+      "item": [
+        {
+          "name": "Create Employee Assignment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('employeeAssignmentId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_id\": \"{{positionId}}\",\n  \"employee_id\": \"EMP-001\",\n  \"employee_name\": \"Budi Santoso\",\n  \"assignment_status\": \"active\",\n  \"start_date\": \"2026-07-04\",\n  \"end_date\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/employee_assignments"
+          }
+        },
+        {
+          "name": "List Employee Assignments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employee_assignments"
+          }
+        },
+        {
+          "name": "Get Employee Assignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/employee_assignments/{{employeeAssignmentId}}"
+          }
+        },
+        {
+          "name": "Update Employee Assignment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignment_status\": \"inactive\",\n  \"end_date\": \"2026-12-31\"\n}"
+            },
+            "url": "{{baseUrl}}/api/employee_assignments/{{employeeAssignmentId}}"
+          }
+        },
+        {
+          "name": "Delete Employee Assignment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/employee_assignments/{{employeeAssignmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movement History",
+      "item": [
+        {
+          "name": "Create Movement History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('movementHistoryId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_id\": \"{{positionId}}\",\n  \"movement_type\": \"assignment\",\n  \"employee_id\": \"EMP-001\",\n  \"employee_name\": \"Budi Santoso\",\n  \"from_position_id\": null,\n  \"to_position_id\": \"{{positionId}}\",\n  \"effective_date\": \"2026-07-04\",\n  \"notes\": \"Initial assignment\"\n}"
+            },
+            "url": "{{baseUrl}}/api/movement_history"
+          }
+        },
+        {
+          "name": "List Movement History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movement_history"
+          }
+        },
+        {
+          "name": "Get Movement History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/movement_history/{{movementHistoryId}}"
+          }
+        },
+        {
+          "name": "Update Movement History",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Assignment confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/movement_history/{{movementHistoryId}}"
+          }
+        },
+        {
+          "name": "Delete Movement History",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/movement_history/{{movementHistoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Position Versions",
+      "item": [
+        {
+          "name": "Create Position Version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('positionVersionId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_id\": \"{{positionId}}\",\n  \"version_no\": 1,\n  \"effective_date\": \"2026-07-04\",\n  \"effective_end_date\": null,\n  \"snapshot_json\": {\"nama_jabatan\": \"Manager HR\", \"grade\": \"M3\"},\n  \"created_by\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/position_versions"
+          }
+        },
+        {
+          "name": "List Position Versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/position_versions"
+          }
+        },
+        {
+          "name": "Get Position Version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/position_versions/{{positionVersionId}}"
+          }
+        },
+        {
+          "name": "Update Position Version",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"snapshot_json\": {\"nama_jabatan\": \"Manager HR\", \"grade\": \"M4\"}\n}"
+            },
+            "url": "{{baseUrl}}/api/position_versions/{{positionVersionId}}"
+          }
+        },
+        {
+          "name": "Delete Position Version",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/position_versions/{{positionVersionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approval Workflows",
+      "item": [
+        {
+          "name": "Create Approval Workflow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('approvalWorkflowId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entity_type\": \"position\",\n  \"entity_id\": \"{{positionId}}\",\n  \"action\": \"position_change\",\n  \"status\": \"submitted\",\n  \"submitted_by\": null,\n  \"reviewed_by\": null,\n  \"reviewed_at\": null,\n  \"notes\": \"Request approval for position update\"\n}"
+            },
+            "url": "{{baseUrl}}/api/approval_workflows"
+          }
+        },
+        {
+          "name": "List Approval Workflows",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/approval_workflows"
+          }
+        },
+        {
+          "name": "Get Approval Workflow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/approval_workflows/{{approvalWorkflowId}}"
+          }
+        },
+        {
+          "name": "Update Approval Workflow",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"notes\": \"Approved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/approval_workflows/{{approvalWorkflowId}}"
+          }
+        },
+        {
+          "name": "Delete Approval Workflow",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/approval_workflows/{{approvalWorkflowId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('userId', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"staff01\",\n  \"password\": \"staff12345\",\n  \"role\": \"employee\",\n  \"display_name\": \"Staff 01\",\n  \"active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"Staff Updated\",\n  \"active\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/audit_logs?limit=50&sort=created_at&order=DESC"
+          }
+        },
+        {
+          "name": "Get Audit Log",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/audit_logs/{{auditLogId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
